@@ -197,6 +197,7 @@ class VibeApp {
   }
 
   renderTasks() {
+    this.updateStatsUI(); // adding, deleting or un-checking a task changes the flow percentage too
     const listContainer = document.getElementById('taskList');
     listContainer.innerHTML = '';
 

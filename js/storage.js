@@ -41,11 +41,16 @@ const DEFAULT_TASKS = [
 ];
 
 const DEFAULT_STATS = {
-  tasksCompleted: 1,
-  streakDays: 3,
-  focusMinutesLogged: 45,
-  lastActiveDate: new Date().toISOString().split('T')[0]
+  tasksCompleted: 0,
+  streakDays: 1,
+  focusMinutesLogged: 0,
+  lastActiveDate: localDate()
 };
+
+// The user's own calendar day: UTC would roll the streak over in the middle of their day
+function localDate(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 export class VibeStorage {
   static getTasks() {
@@ -82,8 +87,9 @@ export class VibeStorage {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.STATS);
       if (!data) {
-        this.saveStats(DEFAULT_STATS);
-        return DEFAULT_STATS;
+        const fresh = { ...DEFAULT_STATS };
+        this.saveStats(fresh);
+        return fresh;
       }
       const stats = JSON.parse(data);
       this.checkStreak(stats);
@@ -98,7 +104,7 @@ export class VibeStorage {
   }
 
   static checkStreak(stats) {
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDate();
     if (stats.lastActiveDate !== today) {
       const last = new Date(stats.lastActiveDate);
       const now = new Date(today);

@@ -31,8 +31,10 @@ export class VibeTimer {
     this.isRunning = true;
     this.onStateChange({ mode: this.currentMode, isRunning: true, timeLeft: this.timeLeft });
 
+    // Count against the clock, not ticks: browsers slow intervals down in background tabs
+    const endsAt = Date.now() + this.timeLeft * 1000;
     this.intervalId = setInterval(() => {
-      this.timeLeft--;
+      this.timeLeft = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
       this.onTick(this.getFormattedTime());
 
       if (this.timeLeft <= 0) {
